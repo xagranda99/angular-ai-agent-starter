@@ -1,0 +1,62 @@
+<main class="shell">
+  <header class="hero">
+    <p class="eyebrow">Angular · TypeScript · RxJS · NgRx</p>
+    <h1>Angular AI Agent Starter</h1>
+    <p class="subtitle">
+      A streaming LLM-agent demo with tool calling. The mock model runs
+      fully offline — swap it for a real provider behind your backend.
+    </p>
+    <button type="button" class="ghost" (click)="clear()">Clear conversation</button>
+  </header>
+
+  <section class="chat" aria-label="Agent conversation">
+    <div
+      *ngFor="let message of messages$ | async; trackBy: trackById"
+      class="bubble"
+      [class.user]="message.role === 'user'"
+      [class.assistant]="message.role === 'assistant'"
+    >
+      <span class="role">{{ message.role }}</span>
+      <p>{{ message.content }}</p>
+      <span class="tool-tag" *ngIf="message.toolName">via {{ message.toolName }}</span>
+    </div>
+
+    <div class="bubble assistant streaming" *ngIf="streamingText$ | async as streaming">
+      <span class="role">assistant</span>
+      <p>{{ streaming }}<span class="cursor" aria-hidden="true"></span></p>
+    </div>
+
+    <p class="status" *ngIf="(status$ | async) === 'thinking'">Agent is thinking…</p>
+    <p class="error" *ngIf="error$ | async as error">{{ error }}</p>
+  </section>
+
+  <aside class="tools" *ngIf="(toolLog$ | async)?.length">
+    <h2>Tool activity</h2>
+    <ul>
+      <li *ngFor="let entry of toolLog$ | async">{{ entry }}</li>
+    </ul>
+  </aside>
+
+  <div class="suggestions">
+    <button
+      type="button"
+      *ngFor="let suggestion of suggestions"
+      (click)="send(suggestion)"
+    >
+      {{ suggestion }}
+    </button>
+  </div>
+
+  <form class="composer" (ngSubmit)="send()">
+    <label class="sr-only" for="prompt">Ask the agent</label>
+    <input
+      id="prompt"
+      name="prompt"
+      type="text"
+      autocomplete="off"
+      placeholder="Ask the agent, or try: calc: 12 * (3 + 4)"
+      [(ngModel)]="draft"
+    />
+    <button type="submit" [disabled]="!draft.trim()">Send</button>
+  </form>
+</main>
